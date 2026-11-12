@@ -1,10 +1,10 @@
 // Phone "More" sheet, remembering the DA/EN choice, and offline support.
 
-// The race is always on the second Saturday of October. Once this year's race
+// The race is always on the third Saturday of October. Once this year's race
 // day has passed, the next race is next year's. Also used by js/handicap.js.
 function raceDay(year) {
   var firstOfOctober = new Date(year, 9, 1).getDay(); // 0 = Sunday, 6 = Saturday
-  return new Date(year, 9, 1 + (6 - firstOfOctober + 7) % 7 + 7);
+  return new Date(year, 9, 1 + (6 - firstOfOctober + 7) % 7 + 14);
 }
 function nextRaceDay() {
   var today = new Date(); today.setHours(0, 0, 0, 0);
@@ -75,11 +75,12 @@ document.addEventListener("DOMContentLoaded", function () {
   var MONTHS_DA = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
   var MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   // Every element with data-race-date gets the race date filled into its template,
-  // e.g. data-race-date="{d}. {month} {year}". The second Saturday always falls
-  // on the 8th to the 14th, so English templates can write "{d}th".
+  // e.g. data-race-date="{d}. {month} {year}". The third Saturday always falls
+  // on the 15th to the 21st, so in English "{d}{th}" only needs "st" for the 21st.
   document.querySelectorAll("[data-race-date]").forEach(function (el) {
     el.textContent = el.getAttribute("data-race-date")
       .replace("{d}", race.getDate())
+      .replace("{th}", race.getDate() === 21 ? "st" : "th")
       .replace("{month}", (da ? MONTHS_DA : MONTHS_EN)[race.getMonth()])
       .replace("{year}", race.getFullYear());
   });
