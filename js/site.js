@@ -1,10 +1,17 @@
 // Phone "More" sheet, remembering the DA/EN choice, and offline support.
 
-// The race is always on the third Saturday of October. Once this year's race
-// day has passed, the next race is next year's. Also used by js/handicap.js.
+// The race is always on the Saturday of week 41. Weeks are numbered the Danish
+// (ISO) way: they start on Monday, and week 1 is the week with 4 January in it.
+// Once this year's race day has passed, the next race is next year's. Also used
+// by js/handicap.js.
 function raceDay(year) {
-  var firstOfOctober = new Date(year, 9, 1).getDay(); // 0 = Sunday, 6 = Saturday
-  return new Date(year, 9, 1 + (6 - firstOfOctober + 7) % 7 + 14);
+  var jan4 = new Date(year, 0, 4).getDay(); // 0 = Sunday, 6 = Saturday
+  var week1Monday = 4 - (jan4 + 6) % 7; // day of January, 0 or less if in December
+  return new Date(year, 0, week1Monday + 40 * 7 + 5);
+}
+// 1 → "st", 2 → "nd", 3 → "rd", 4 to 20 → "th", 21 → "st" and so on.
+function ordinal(d) {
+  return d > 3 && d < 21 ? "th" : ["th", "st", "nd", "rd"][d % 10] || "th";
 }
 function nextRaceDay() {
   var today = new Date(); today.setHours(0, 0, 0, 0);
@@ -75,12 +82,12 @@ document.addEventListener("DOMContentLoaded", function () {
   var MONTHS_DA = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
   var MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   // Every element with data-race-date gets the race date filled into its template,
-  // e.g. data-race-date="{d}. {month} {year}". The third Saturday always falls
-  // on the 15th to the 21st, so in English "{d}{th}" only needs "st" for the 21st.
+  // e.g. data-race-date="{d}. {month} {year}". In English, "{d}{th}" gives e.g.
+  // "16th"; the Saturday of week 41 always falls on the 9th to the 16th.
   document.querySelectorAll("[data-race-date]").forEach(function (el) {
     el.textContent = el.getAttribute("data-race-date")
       .replace("{d}", race.getDate())
-      .replace("{th}", race.getDate() === 21 ? "st" : "th")
+      .replace("{th}", ordinal(race.getDate()))
       .replace("{month}", (da ? MONTHS_DA : MONTHS_EN)[race.getMonth()])
       .replace("{year}", race.getFullYear());
   });
