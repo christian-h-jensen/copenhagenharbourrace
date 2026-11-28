@@ -84,13 +84,19 @@ document.addEventListener("DOMContentLoaded", function () {
   // Every element with data-race-date gets the race date filled into its template,
   // e.g. data-race-date="{d}. {month} {year}". In English, "{d}{th}" gives e.g.
   // "16th"; the Saturday of week 41 always falls on the 9th to the 16th.
-  document.querySelectorAll("[data-race-date]").forEach(function (el) {
-    el.textContent = el.getAttribute("data-race-date")
-      .replace("{d}", race.getDate())
-      .replace("{th}", ordinal(race.getDate()))
-      .replace("{month}", (da ? MONTHS_DA : MONTHS_EN)[race.getMonth()])
-      .replace("{year}", race.getFullYear());
-  });
+  // data-ticket-deadline works the same way with the party ticket deadline, the
+  // Monday before the race.
+  function fillDates(attr, date) {
+    document.querySelectorAll("[" + attr + "]").forEach(function (el) {
+      el.textContent = el.getAttribute(attr)
+        .replace("{d}", date.getDate())
+        .replace("{th}", ordinal(date.getDate()))
+        .replace("{month}", (da ? MONTHS_DA : MONTHS_EN)[date.getMonth()])
+        .replace("{year}", date.getFullYear());
+    });
+  }
+  fillDates("data-race-date", race);
+  fillDates("data-ticket-deadline", new Date(race.getFullYear(), race.getMonth(), race.getDate() - 5));
 
   // Countdown strip under the menu, shown from 1 September until race day.
   var nav = document.querySelector(".site-nav");
